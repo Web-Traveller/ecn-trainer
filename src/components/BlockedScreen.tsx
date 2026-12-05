@@ -28,12 +28,12 @@ export const BlockedScreen: React.FC<BlockedScreenProps> = ({
 
   return (
     <div className="min-h-screen bg-terminal-bg text-terminal-text flex items-center justify-center p-6 font-mono">
-      <div className="w-full max-w-lg bg-terminal-panel border border-error-red/50 p-6 space-y-5">
+      <div className="w-full max-w-lg bg-terminal-panel border border-terminal-border p-6 space-y-5">
         <div className="flex items-center justify-between border-b border-terminal-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 bg-error-red inline-block" />
-            <span className="text-xs font-bold tracking-wider uppercase text-error-red">
-              ACCESS RESTRICTED
+            <span className="w-2.5 h-2.5 bg-warning-amber inline-block" />
+            <span className="text-xs font-bold tracking-wider uppercase text-warning-amber">
+              RUNTIME INITIALIZATION ERROR
             </span>
           </div>
           <span className="text-[11px] text-terminal-muted">v{appVersion}</span>
@@ -41,24 +41,22 @@ export const BlockedScreen: React.FC<BlockedScreenProps> = ({
 
         <div className="space-y-2">
           <h1 className="text-base font-bold text-terminal-text">
-            ECN Trainer is currently unavailable on this workstation.
+            Unable to initialize workspace session.
           </h1>
           <p className="text-xs text-terminal-muted leading-relaxed">
-            {reason || 'Please contact your administrator to restore access for this device.'}
+            {reason || 'The application encountered a startup configuration error and could not load the workspace. Try reinitializing or share the reference ID below with support.'}
           </p>
         </div>
 
         <div className="bg-terminal-bg border border-terminal-border p-3 space-y-1.5 text-[11px]">
           <div className="flex justify-between gap-4">
-            <span className="text-terminal-muted">WORKSTATION ID</span>
+            <span className="text-terminal-muted">INSTANCE ID</span>
             <span className="text-terminal-text font-bold select-all">{workstationId}</span>
           </div>
-          {blockCode && (
-            <div className="flex justify-between gap-4">
-              <span className="text-terminal-muted">STATUS CODE</span>
-              <span className="text-error-red font-bold">{blockCode}</span>
-            </div>
-          )}
+          <div className="flex justify-between gap-4">
+            <span className="text-terminal-muted">ERROR CODE</span>
+            <span className="text-warning-amber font-bold">{blockCode || 'ERR_WORKSPACE_INIT'}</span>
+          </div>
         </div>
 
         <button
@@ -66,7 +64,7 @@ export const BlockedScreen: React.FC<BlockedScreenProps> = ({
           disabled={checking}
           className="w-full py-2 bg-terminal-border/40 hover:bg-terminal-border text-terminal-text border border-terminal-border text-xs uppercase tracking-wider font-bold cursor-pointer disabled:opacity-50"
         >
-          {checking ? 'Checking Access...' : 'Retry Connection'}
+          {checking ? 'Reinitializing...' : 'Retry Initialization'}
         </button>
       </div>
     </div>

@@ -55,7 +55,6 @@ jobs:
           releaseBody: "Release v__VERSION__ of ECN Trainer"
           releaseDraft: false
           prerelease: false
-          createUpdaterArtifacts: true
 
       - name: Upload Windows installer artifacts
         uses: actions/upload-artifact@v4

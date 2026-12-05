@@ -16,8 +16,6 @@ export const Settings: React.FC = () => {
     installUpdate,
   } = useUpdater();
   const {
-    experimentalFeaturesEnabled,
-    updateSettings,
     clearHistory
   } = useTrainerStore();
 
@@ -30,7 +28,7 @@ export const Settings: React.FC = () => {
             [SETTINGS_MANAGER] - TERMINAL CONFIGURATION
           </h2>
           <p className="text-xs text-terminal-muted mt-0.5">
-            Configure custom ECN groups, hotkey routes, and experimental features.
+            Configure custom ECN groups, hotkey routes, updates, and local data.
           </p>
         </div>
         <div className="flex flex-col text-left md:text-right font-mono text-[10px] text-terminal-muted border-t md:border-t-0 md:border-l border-terminal-border pt-2 md:pt-0 md:pl-4 self-stretch md:self-auto justify-center">
@@ -42,29 +40,6 @@ export const Settings: React.FC = () => {
       {/* CUSTOM ECN & HOTKEY MANAGER */}
       <div className="bg-terminal-panel border border-terminal-border p-5">
         <ECNGroupManager />
-      </div>
-
-      {/* EXPERIMENTAL & BETA FEATURES */}
-      <div className="bg-terminal-panel border border-terminal-border p-5 space-y-4">
-        <h3 className="text-xs font-bold text-terminal-text border-b border-terminal-border pb-2 uppercase tracking-wide">
-          EXPERIMENTAL & BETA FEATURES
-        </h3>
-
-          <div className="flex justify-between items-center py-1">
-          <div>
-            <span className="text-xs text-terminal-text block font-bold">Enable Experimental & Beta Features</span>
-            <span className="text-[10px] text-terminal-muted">Unlocks Flash Recall drill mode</span>
-          </div>
-          <label className="relative inline-flex items-center cursor-pointer">
-            <input
-              type="checkbox"
-              checked={experimentalFeaturesEnabled}
-              onChange={(e) => updateSettings({ experimentalFeaturesEnabled: e.target.checked })}
-              className="sr-only peer"
-            />
-            <div className="w-9 h-5 bg-terminal-bg border border-terminal-border peer-focus:outline-none rounded-none peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-terminal-muted after:border-terminal-border after:border after:h-3.5 after:w-3.5 after:transition-all peer-checked:after:bg-info-blue peer-checked:border-info-blue"></div>
-          </label>
-        </div>
       </div>
 
       {/* SOFTWARE UPDATES */}
@@ -99,21 +74,21 @@ export const Settings: React.FC = () => {
         )}
       </div>
 
-      {/* DATA & TERMINAL RESET */}
+      {/* DATA MANAGEMENT */}
       <div className="bg-terminal-panel border border-terminal-border p-5 flex flex-col md:flex-row justify-between items-center gap-4">
         <div>
-          <span className="text-xs text-terminal-text block font-bold uppercase">NEW TRAINEE RESET</span>
-          <span className="text-[10px] text-terminal-muted">Clear session history and adaptive ECN weights while keeping keybindings and settings</span>
+          <span className="text-xs text-terminal-text block font-bold uppercase">DATA MANAGEMENT</span>
+          <span className="text-[10px] text-terminal-muted">Clear local session history and adaptive routing weights. Keybindings and preferences are preserved.</span>
         </div>
         <button
           onClick={() => {
-            if (confirm('Reset training history and adaptive ECN weights for a new trainee? Key bindings and settings will be preserved.')) {
+            if (confirm('Reset session history and adaptive routing weights? Keybindings and preferences will be preserved.')) {
               clearHistory();
             }
           }}
           className="px-4 py-2 bg-error-red/10 border border-error-red/30 hover:bg-error-red/20 text-error-red text-xs uppercase cursor-pointer font-bold transition-colors whitespace-nowrap"
         >
-          New Trainee Reset
+          Reset
         </button>
       </div>
     </div>

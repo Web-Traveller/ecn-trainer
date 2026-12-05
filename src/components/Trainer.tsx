@@ -48,7 +48,6 @@ export const Trainer: React.FC = () => {
     targetStreakLength,
     flashModeEnabled,
     flashDurationMs,
-    experimentalFeaturesEnabled,
 
     // Run-time pacing state
     countdownRemaining,
@@ -486,9 +485,7 @@ export const Trainer: React.FC = () => {
                   >
                     <option value="stable">Stable (Accuracy focus)</option>
                     <option value="time_limit">Time-Limit (Speed focus)</option>
-                    {experimentalFeaturesEnabled && (
-                      <option value="flash">Flash Recall (Memory focus)</option>
-                    )}
+                    <option value="flash">Flash Recall (Memory focus)</option>
                   </select>
                 </div>
 
@@ -638,34 +635,44 @@ export const Trainer: React.FC = () => {
           <div className={`md:col-span-6 bg-terminal-panel border border-terminal-border p-4 space-y-3 transition-opacity duration-200 ${
             !targetEcnModeEnabled ? 'opacity-40 cursor-not-allowed pointer-events-none' : ''
           }`}>
-            <h3 className="text-xs font-bold font-mono text-terminal-text border-b border-terminal-border pb-2 uppercase tracking-wide">
-              TARGET ECN SELECTION
-            </h3>
+            <div className="flex items-center justify-between border-b border-terminal-border pb-2">
+              <h3 className="text-xs font-bold font-mono text-terminal-text uppercase tracking-wide">
+                TARGET ECN SELECTION
+              </h3>
+              <span className="text-[10px] font-mono text-terminal-muted">
+                {targetEcns.length}/5 MAX
+              </span>
+            </div>
             <p className="text-[10px] font-mono text-terminal-muted leading-tight">
-              Select one or more target ECNs. Enable "Target ECN Mode" on the left to activate.
+              Focus drills are capped at 5 ECNs. Leave Target ECN Mode off to practice all ECNs.
             </p>
 
             <div className="grid grid-cols-3 gap-2 pt-1">
               {getAllEcns(routingConfig.groups).map((ecn) => {
                 const isSelected = targetEcns.includes(ecn);
+                const atLimit = !isSelected && targetEcns.length >= 5;
                 return (
                   <button
                     key={ecn}
-                    disabled={!targetEcnModeEnabled}
+                    disabled={!targetEcnModeEnabled || atLimit}
                     onClick={() => {
                       let nextEcns: ECN[];
                       if (targetEcns.includes(ecn)) {
                         nextEcns = targetEcns.length > 1 ? targetEcns.filter((e) => e !== ecn) : targetEcns;
-                      } else {
+                      } else if (targetEcns.length < 5) {
                         nextEcns = [...targetEcns, ecn];
+                      } else {
+                        nextEcns = targetEcns;
                       }
                       updateSettings({ targetEcns: nextEcns });
                       (document.activeElement as HTMLElement)?.blur();
                     }}
-                    className={`p-1.5 border text-center font-mono text-xs cursor-pointer select-none transition-colors ${
+                    className={`p-1.5 border text-center font-mono text-xs select-none transition-colors ${
                       isSelected 
-                        ? 'bg-info-blue/10 border-info-blue text-info-blue font-bold' 
-                        : 'bg-terminal-bg border-terminal-border text-terminal-muted hover:border-terminal-muted'
+                        ? 'bg-info-blue/10 border-info-blue text-info-blue font-bold cursor-pointer' 
+                        : atLimit
+                          ? 'bg-terminal-bg border-terminal-border/40 text-terminal-muted/40 cursor-not-allowed'
+                          : 'bg-terminal-bg border-terminal-border text-terminal-muted hover:border-terminal-muted cursor-pointer'
                     }`}
                   >
                     {ecn}
