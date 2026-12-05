@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "ECN Trainer",
-  "version": "2.3.0",
+  "productName": "ECN Execution Trainer",
+  "version": "2.3.1",
   "identifier": "com.ecn.trainer",
   "build": {
     "frontendDist": "../dist",

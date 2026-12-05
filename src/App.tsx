@@ -357,11 +357,11 @@ export const App: React.FC = () => {
       config={{
         appId: "ecn-trainer",
         appName: "ECN Trainer",
-        appVersion: "2.3.0",
+        appVersion: "2.3.1",
         licensingEnabled: false,
       }}
       updaterConfig={{
-        appVersion: "2.3.0",
+        appVersion: "2.3.1",
         silentOnClose: true,
       }}
     >
