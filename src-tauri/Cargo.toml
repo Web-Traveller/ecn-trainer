@@ -1,7 +1,7 @@
 [package]
 name = "app"
-version = "2.2.1"
-description = "A ECN Trainer App"
+version = "2.3.0"
+description = "ECN Trainer Desktop App"
 authors = ["Ajinkya"]
 license = ""
 repository = ""
@@ -28,3 +28,4 @@ whoami = "1.5.0"
 chrono = "0.4"
 sha2 = "0.10"
 tauri-plugin-updater = "2"
+tauri-plugin-hub = { git = "https://github.com/Web-Traveller/tauri-plugin-hub.git" }

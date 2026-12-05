@@ -14,9 +14,8 @@ import {
   FiStar,
 } from "react-icons/fi";
 
-import { useLicenseStore } from "./store/licenseStore";
-import { LicensingOverlay } from "./components/LicensingOverlay";
-import { AdminConsoleModal } from "./components/AdminConsoleModal";
+import { HubProvider, useHub } from "@tauri-plugin/hub/react";
+import { BlockedScreen } from "./components/BlockedScreen";
 import { invoke } from "@tauri-apps/api/core";
 
 const GITHUB_URL = "https://github.com/AjinkyaK03";
@@ -25,17 +24,15 @@ const LINKEDIN_URL = "https://linkedin.com/in/ajinkya-kadam-5829b5245";
 // 7 days in milliseconds
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
-export const App: React.FC = () => {
+export const AppShell: React.FC = () => {
+  const { allowed, block_reason, block_code, workstation_id, app_version, recheck } = useHub();
   const currentView = useTrainerStore((state) => state.currentView);
   const sessionState = useTrainerStore((state) => state.sessionState);
   const setView = useTrainerStore((state) => state.setView);
   const loadSessions = useTrainerStore((state) => state.loadSessions);
 
-  const initializeLicense = useLicenseStore((state) => state.initialize);
-
   const [showAboutModal, setShowAboutModal] = useState(false);
   const [triggerConfetti, setTriggerConfetti] = useState(false);
-  const [showAdminConsole, setShowAdminConsole] = useState(false);
 
   const openExternal = async (url: string, e: React.MouseEvent) => {
     e.preventDefault();
@@ -51,17 +48,8 @@ export const App: React.FC = () => {
   };
 
   useEffect(() => {
-    initializeLicense();
     loadSessions();
-  }, [initializeLicense, loadSessions]);
-
-  const allowDevMode = useLicenseStore((state) => state.allowDevMode);
-
-  useEffect(() => {
-    if (!allowDevMode && showAdminConsole) {
-      setShowAdminConsole(false);
-    }
-  }, [allowDevMode, showAdminConsole]);
+  }, [loadSessions]);
 
   // Check if golden title is currently active within 7-day expiration window
   const [goldenTitle, setGoldenTitle] = useState(() => {
@@ -74,7 +62,6 @@ export const App: React.FC = () => {
   });
 
   const keyBufferRef = useRef<string>("");
-  const mockBufferRef = useRef<string>("");
 
   const triggerSignatureEffect = () => {
     setGoldenTitle(true);
@@ -120,25 +107,6 @@ export const App: React.FC = () => {
           triggerSignatureEffect();
           keyBufferRef.current = "";
         }
-
-        // Dynamic Dev Mode trigger check
-        const licState = useLicenseStore.getState();
-        const trigger = (licState.devTriggerWord || 'MOCK').toUpperCase();
-        const wordLen = trigger.length;
-        mockBufferRef.current = (mockBufferRef.current + key).slice(-wordLen);
-        if (mockBufferRef.current === trigger) {
-          e.preventDefault();
-          e.stopPropagation();
-          const typedWord = mockBufferRef.current;
-          mockBufferRef.current = "";
-
-          // Live on-demand Supabase check at this exact moment
-          licState.verifyDevTriggerOnDemand(typedWord).then((isValid: boolean) => {
-            if (isValid) {
-              setShowAdminConsole(true);
-            }
-          });
-        }
       }
     };
 
@@ -148,18 +116,19 @@ export const App: React.FC = () => {
     };
   }, []);
 
-  const licenseState = useLicenseStore((state) => state.state);
-
-  if (licenseState !== 'open') {
+  if (!allowed) {
     return (
-      <div className="min-h-screen bg-terminal-bg flex items-center justify-center font-mono">
-        <LicensingOverlay />
-      </div>
+      <BlockedScreen
+        reason={block_reason}
+        blockCode={block_code}
+        workstationId={workstation_id}
+        appVersion={app_version}
+        onRetry={recheck}
+      />
     );
   }
 
-  const appVersion = useLicenseStore((state) => state.appVersion);
-  const shortVersion = appVersion.split('.').slice(0, 2).join('.');
+  const shortVersion = app_version.split('.').slice(0, 2).join('.');
 
   return (
     <div className="min-h-screen bg-terminal-bg text-terminal-text flex flex-col font-sans selection:bg-terminal-border selection:text-terminal-text relative">
@@ -173,12 +142,12 @@ export const App: React.FC = () => {
             <span className="font-bold font-mono tracking-wider flex items-center gap-1.5 select-none">
               {goldenTitle ? (
                 <span className="text-amber-400 font-bold flex items-center gap-1.5 animate-pulse">
-                  👑 ECN EXECUTION TERMINAL v{shortVersion}
+                  👑 ECN TRAINER v{shortVersion}
                 </span>
               ) : (
                 <span className="text-terminal-text flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 bg-info-blue inline-block"></span>
-                  ECN EXECUTION TERMINAL v{shortVersion}
+                  ECN TRAINER v{shortVersion}
                 </span>
               )}
             </span>
@@ -378,9 +347,26 @@ export const App: React.FC = () => {
         </div>
       </footer>
 
-      <LicensingOverlay />
-      {showAdminConsole && <AdminConsoleModal onClose={() => setShowAdminConsole(false)} />}
     </div>
+  );
+};
+
+export const App: React.FC = () => {
+  return (
+    <HubProvider
+      config={{
+        appId: "ecn-trainer",
+        appName: "ECN Trainer",
+        appVersion: "2.3.0",
+        licensingEnabled: false,
+      }}
+      updaterConfig={{
+        appVersion: "2.3.0",
+        silentOnClose: true,
+      }}
+    >
+      <AppShell />
+    </HubProvider>
   );
 };
 

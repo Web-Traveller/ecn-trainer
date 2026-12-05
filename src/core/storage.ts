@@ -6,6 +6,19 @@ import { DEFAULT_GROUPS } from './routing';
 const SESSIONS_KEY = 'ecn_trainer_sessions';
 const WEIGHTS_KEY = 'ecn_trainer_weights';
 const SETTINGS_KEY = 'ecn_trainer_settings';
+const SESSION_RETENTION_DAYS = 45;
+
+/** Prunes training sessions older than `retentionDays` to keep storage bounded on shared systems. */
+export function pruneExpiredSessions(
+  sessions: Session[],
+  retentionDays: number = SESSION_RETENTION_DAYS
+): Session[] {
+  const cutoffMs = Date.now() - retentionDays * 24 * 60 * 60 * 1000;
+  return sessions.filter((session) => {
+    const ts = Date.parse(session.date);
+    return Number.isNaN(ts) || ts >= cutoffMs;
+  });
+}
 
 export interface AppSettings {
   mode: 'buy_only' | 'sell_only' | 'mixed';
@@ -33,7 +46,6 @@ export interface AppSettings {
   targetStreakLength: number;
   flashModeEnabled: boolean;
   flashDurationMs: number;
-  celebrationEffect: 'confetti' | 'money_rain';
   experimentalFeaturesEnabled: boolean;
 }
 
@@ -77,13 +89,13 @@ const DEFAULT_SETTINGS: AppSettings = {
   targetStreakLength: 3,
   flashModeEnabled: false,
   flashDurationMs: 300,
-  celebrationEffect: 'money_rain',
   experimentalFeaturesEnabled: false
 };
 
 export async function saveSessionsToStorage(sessions: Session[]): Promise<void> {
   try {
-    const jsonStr = JSON.stringify(sessions);
+    const pruned = pruneExpiredSessions(sessions);
+    const jsonStr = JSON.stringify(pruned);
     if (typeof window !== 'undefined' && (window as any).__TAURI_INTERNALS__) {
       await invoke('save_sessions_to_file', { jsonData: jsonStr });
     } else {
@@ -118,20 +130,30 @@ export async function loadSessionsFromStorage(): Promise<Session[]> {
           // Sort chronological descending (newest first)
           mergedSessions.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
-          await invoke('save_sessions_to_file', { jsonData: JSON.stringify(mergedSessions) });
+          const prunedMerged = pruneExpiredSessions(mergedSessions);
+          await invoke('save_sessions_to_file', { jsonData: JSON.stringify(prunedMerged) });
           try {
             localStorage.removeItem(SESSIONS_KEY);
           } catch (err) {
             console.error('[STORAGE] Failed to clear legacy key:', err);
           }
-          return mergedSessions;
+          return prunedMerged;
         }
       }
-      return fileSessions;
+      const prunedFile = pruneExpiredSessions(fileSessions);
+      if (prunedFile.length !== fileSessions.length) {
+        await invoke('save_sessions_to_file', { jsonData: JSON.stringify(prunedFile) });
+      }
+      return prunedFile;
     } else {
       const raw = localStorage.getItem(SESSIONS_KEY);
       if (!raw) return [];
-      return JSON.parse(raw) as Session[];
+      const parsed = JSON.parse(raw) as Session[];
+      const pruned = pruneExpiredSessions(parsed);
+      if (pruned.length !== parsed.length) {
+        localStorage.setItem(SESSIONS_KEY, JSON.stringify(pruned));
+      }
+      return pruned;
     }
   } catch (error) {
     console.error('Failed to load sessions from storage:', error);

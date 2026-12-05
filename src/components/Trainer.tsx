@@ -6,7 +6,6 @@ import { processInput } from '../core/routing';
 import { getAllEcns } from '../core/learning';
 import type { ECN } from '../types';
 import { ConfettiBurst } from './ConfettiBurst';
-import { MoneyRainBurst } from './MoneyRainBurst';
 
 export const Trainer: React.FC = () => {
   // Activate keyboard event listener hook
@@ -49,7 +48,6 @@ export const Trainer: React.FC = () => {
     targetStreakLength,
     flashModeEnabled,
     flashDurationMs,
-    celebrationEffect,
     experimentalFeaturesEnabled,
 
     // Run-time pacing state
@@ -686,7 +684,7 @@ export const Trainer: React.FC = () => {
     return (
       <div key="trainer-results" className="w-full max-w-4xl mx-auto space-y-5 animate-fadeIn relative">
         {/* Celebration for breaking Today's Personal Best */}
-        {isCelebration && (celebrationEffect === 'money_rain' ? <MoneyRainBurst durationMs={5000} /> : <ConfettiBurst durationMs={5000} />)}
+        {isCelebration && <ConfettiBurst durationMs={5000} />}
 
         {/* Celebration Announcement Banner */}
         {isCelebration && (

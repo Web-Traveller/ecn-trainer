@@ -254,10 +254,39 @@ fn load_sessions_from_file(app_handle: tauri::AppHandle) -> Result<String, Strin
   Ok(content)
 }
 
+use tauri_plugin_hub::config::{HubConfig, HubTransport, OfflinePolicy};
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+  let mut hub_config = HubConfig::new("ecn-trainer", "ECN Trainer")
+    .with_licensing(false)
+    .with_offline_policy(OfflinePolicy {
+      grace_period_days: None,
+      clock_rollback_tolerance_secs: 300,
+    });
+
+  if let Some(conn_str) = option_env!("NEON_HUB_CONNECTION_STRING")
+    .or(option_env!("HUB_NEON_CONN_STR"))
+    .filter(|s| !s.trim().is_empty())
+  {
+    let endpoint = option_env!("NEON_HUB_ENDPOINT")
+      .or(option_env!("HUB_NEON_ENDPOINT"))
+      .filter(|s| !s.trim().is_empty())
+      .unwrap_or("https://ap-southeast-1.aws.neon.tech/sql");
+
+    #[allow(deprecated)]
+    {
+      hub_config = hub_config.with_transport(HubTransport::NeonSql {
+        endpoint: endpoint.to_string(),
+        connection_string: conn_str.to_string(),
+        heartbeat_function: "record_heartbeat".to_string(),
+      });
+    }
+  }
+
   tauri::Builder::default()
     .plugin(tauri_plugin_updater::Builder::new().build())
+    .plugin(tauri_plugin_hub::init(hub_config))
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(

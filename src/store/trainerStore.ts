@@ -42,7 +42,6 @@ interface TrainerState {
   targetStreakLength: number;
   flashModeEnabled: boolean;
   flashDurationMs: number;
-  celebrationEffect: 'confetti' | 'money_rain';
   experimentalFeaturesEnabled: boolean;
 
   // Session state machine
@@ -162,7 +161,6 @@ export const useTrainerStore = create<TrainerState>((set, get) => ({
   targetStreakLength: savedSettings.targetStreakLength,
   flashModeEnabled: savedSettings.flashModeEnabled ?? false,
   flashDurationMs: savedSettings.flashDurationMs ?? 300,
-  celebrationEffect: savedSettings.celebrationEffect ?? 'money_rain',
   experimentalFeaturesEnabled: savedSettings.experimentalFeaturesEnabled ?? false,
 
   // Session state
@@ -234,7 +232,6 @@ export const useTrainerStore = create<TrainerState>((set, get) => ({
         targetStreakLength: newSettings.targetStreakLength !== undefined ? newSettings.targetStreakLength : state.targetStreakLength,
         flashModeEnabled: newSettings.flashModeEnabled !== undefined ? newSettings.flashModeEnabled : state.flashModeEnabled,
         flashDurationMs: newSettings.flashDurationMs !== undefined ? newSettings.flashDurationMs : state.flashDurationMs,
-        celebrationEffect: newSettings.celebrationEffect !== undefined ? newSettings.celebrationEffect : state.celebrationEffect,
         experimentalFeaturesEnabled: newSettings.experimentalFeaturesEnabled !== undefined ? newSettings.experimentalFeaturesEnabled : state.experimentalFeaturesEnabled
       };
 
