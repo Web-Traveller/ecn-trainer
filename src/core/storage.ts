@@ -7,6 +7,18 @@ const SESSIONS_KEY = 'ecn_trainer_sessions';
 const WEIGHTS_KEY = 'ecn_trainer_weights';
 const SETTINGS_KEY = 'ecn_trainer_settings';
 const SESSION_RETENTION_DAYS = 45;
+export const MAX_TARGET_ECNS = 5;
+
+/** Enforces the target ECN limit; oversized legacy selections reset to a single ECN. */
+export function sanitizeTargetEcns(targetEcns: ECN[] | undefined): ECN[] {
+  if (!Array.isArray(targetEcns) || targetEcns.length === 0) {
+    return DEFAULT_SETTINGS.targetEcns;
+  }
+  if (targetEcns.length > MAX_TARGET_ECNS) {
+    return [targetEcns[0]];
+  }
+  return targetEcns;
+}
 
 /** Prunes training sessions older than `retentionDays` to keep storage bounded on shared systems. */
 export function pruneExpiredSessions(
@@ -196,13 +208,19 @@ export function loadSettingsFromStorage(): AppSettings {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return DEFAULT_SETTINGS;
     const parsed = JSON.parse(raw);
-    return {
+    const sanitizedTargetEcns = sanitizeTargetEcns(parsed.targetEcns);
+    const merged: AppSettings = {
       ...DEFAULT_SETTINGS,
       ...parsed,
+      targetEcns: sanitizedTargetEcns,
       routingConfig: parsed.routingConfig || { groups: DEFAULT_GROUPS },
       priceRangeMode: parsed.priceRangeMode || 'preset',
       minPriceAdjustment: parsed.minPriceAdjustment ?? 1
     };
+    if (!Array.isArray(parsed.targetEcns) || parsed.targetEcns.length !== sanitizedTargetEcns.length) {
+      saveSettingsToStorage(merged);
+    }
+    return merged;
   } catch (error) {
     console.error('Failed to parse settings from localStorage:', error);
     return DEFAULT_SETTINGS;

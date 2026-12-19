@@ -8,7 +8,8 @@ import {
   loadWeightsFromStorage,
   saveWeightsToStorage,
   loadSettingsFromStorage,
-  saveSettingsToStorage
+  saveSettingsToStorage,
+  sanitizeTargetEcns
 } from '../core/storage';
 import type { AppSettings } from '../core/storage';
 
@@ -211,7 +212,7 @@ export const useTrainerStore = create<TrainerState>((set, get) => ({
         priceTrainingEnabled: newSettings.priceTrainingEnabled !== undefined ? newSettings.priceTrainingEnabled : state.priceTrainingEnabled,
         smartLearningEnabled: newSettings.smartLearningEnabled !== undefined ? newSettings.smartLearningEnabled : state.smartLearningEnabled,
         targetEcnModeEnabled: newSettings.targetEcnModeEnabled !== undefined ? newSettings.targetEcnModeEnabled : state.targetEcnModeEnabled,
-        targetEcns: newSettings.targetEcns !== undefined ? newSettings.targetEcns : state.targetEcns,
+        targetEcns: sanitizeTargetEcns(newSettings.targetEcns !== undefined ? newSettings.targetEcns : state.targetEcns),
         sessionLength: newSettings.sessionLength !== undefined ? newSettings.sessionLength : state.sessionLength,
         submissionMethod: newSettings.submissionMethod !== undefined ? newSettings.submissionMethod : state.submissionMethod,
         cancelMethod: newSettings.cancelMethod !== undefined ? newSettings.cancelMethod : state.cancelMethod,
